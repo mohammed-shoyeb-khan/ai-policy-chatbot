@@ -49,6 +49,30 @@
     const send = document.getElementById('send');
     let conversationId = localStorage.getItem('conversationId') || '';
 
+    // A fixed id for this browser, sent as X-User-Id with every request.
+    // Behind a hosting proxy the visitor's IP can change between requests,
+    // so the IP alone is not a stable way to recognise the same user.
+    let userId = localStorage.getItem('userId');
+    if (!userId || !/^[A-Za-z0-9_-]{1,64}$/.test(userId)) {
+      const random = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID().replace(/-/g, '')
+        : Math.random().toString(36).slice(2) + Date.now().toString(36);
+      userId = 'web-' + random.slice(0, 20);
+      localStorage.setItem('userId', userId);
+    }
+    const headers = { 'X-User-Id': userId };
+
+    function api(path, options = {}) {
+      options.headers = Object.assign({}, headers, options.headers || {});
+      return fetch(path, options);
+    }
+
+    function forgetConversation() {
+      conversationId = '';
+      localStorage.removeItem('conversationId');
+      label();
+    }
+
     function label() {
       document.getElementById('convLabel').textContent = conversationId ? 'Conversation: ' + conversationId : 'New conversation';
     }
@@ -70,8 +94,8 @@
     async function loadHistory() {
       label();
       if (!conversationId) return;
-      const res = await fetch('/api/conversations/' + encodeURIComponent(conversationId));
-      if (!res.ok) { conversationId = ''; localStorage.removeItem('conversationId'); label(); return; }
+      const res = await api('/api/conversations/' + encodeURIComponent(conversationId));
+      if (!res.ok) { forgetConversation(); return; }
       const data = await res.json();
       data.messages.forEach(m => add(m.content, m.role === 'user' ? 'user' : 'bot'));
     }
@@ -84,13 +108,19 @@
       input.value = '';
       send.disabled = true;
       try {
-        const res = await fetch('/api/chat', {
+        const ask = () => api('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ conversationId, message })
         });
+        let res = await ask();
+        if (res.status === 404) {
+          // The old conversation is gone (e.g. the server restarted): start a new one and try again.
+          forgetConversation();
+          res = await ask();
+        }
         const data = await res.json();
-        if (!res.ok) { add(data.message || 'Error', 'msg error'); return; }
+        if (!res.ok) { add(data.message || 'Error', 'error'); return; }
         conversationId = data.conversationId;
         localStorage.setItem('conversationId', conversationId);
         label();
@@ -116,7 +146,7 @@
 
     document.getElementById('clearChat').addEventListener('click', async () => {
       if (conversationId) {
-        await fetch('/api/conversations/' + encodeURIComponent(conversationId), { method: 'DELETE' });
+        await api('/api/conversations/' + encodeURIComponent(conversationId), { method: 'DELETE' });
       }
       conversationId = '';
       localStorage.removeItem('conversationId');
@@ -126,7 +156,7 @@
 
     document.getElementById('showUsage').addEventListener('click', async () => {
       const box = document.getElementById('usage');
-      const res = await fetch('/api/usage');
+      const res = await api('/api/usage');
       box.textContent = JSON.stringify(await res.json(), null, 2);
       box.hidden = false;
     });
