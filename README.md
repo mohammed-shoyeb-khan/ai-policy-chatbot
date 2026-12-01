@@ -12,7 +12,8 @@ Besides answering, it controls **retrieval quality**, **conversation size**, **t
 | Rate limiting | Bucket4j (token bucket, per user/IP) |
 | Token counting | JTokkit (`o200k_base`) before the call + real usage returned by OpenAI after the call |
 | UI | Single static page (`src/main/resources/static/index.html`) |
-| Tests | JUnit 5 — 34 tests, no network and no cost (fake LLM) |
+| Tests | JUnit 5 — 36 tests, no network and no cost (fake LLM) |
+| Deployment | Dockerfile (runs on Render's free plan or any Docker host) |
 
 ---
 
@@ -26,9 +27,10 @@ Besides answering, it controls **retrieval quality**, **conversation size**, **t
 7. [Optimization experiment](#optimization-experiment-baseline-vs-optimized)
 8. [Testing](#testing)
 9. [Security](#security)
-10. [Design decisions](#design-decisions)
-11. [Limitations and next steps](#limitations-and-next-steps)
-12. [Project structure](#project-structure)
+10. [Deployment](#deployment)
+11. [Design decisions](#design-decisions)
+12. [Limitations and next steps](#limitations-and-next-steps)
+13. [Project structure](#project-structure)
 
 ---
 
@@ -156,12 +158,17 @@ ai:
   budget:
     max-daily-tokens-per-user: 10000
     max-daily-cost-per-user: 0.10
+    max-daily-cost-total: 0.50    # all users together (0 = off)
 
 rate-limit:
   requests-per-minute: 10
 
 security:
-  cors-allowed-origins: http://localhost:8080
+  cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:8080}
+
+server:
+  port: ${PORT:8080}              # hosting sites pass the port in PORT
+  forward-headers-strategy: native  # real visitor IP behind a hosting proxy
 ```
 
 Any value can be overridden at start-up, e.g. `--ai.mode=baseline` or `--rate-limit.requests-per-minute=20`.
@@ -184,7 +191,7 @@ This identity is used for the rate limit, the daily budget and conversation owne
 | `GET` | `/api/conversations/{id}` | Conversation history |
 | `DELETE` | `/api/conversations/{id}` | Clear (delete) a conversation |
 | `GET` | `/api/usage` | Token / cost usage and breakdown |
-| `DELETE` | `/api/usage` | Reset usage counters (used by the experiment) |
+| `DELETE` | `/api/usage` | Reset usage statistics (used by the experiment; daily budgets are **not** reset) |
 | `GET` | `/actuator/health` | Health check |
 
 ### POST /api/chat
@@ -237,7 +244,7 @@ Unsupported question:
 Daily budget reached (HTTP 200, the LLM is **not** called, the block is recorded):
 ```json
 {
-  "answer": "Your configured daily AI budget has been reached (daily token budget of 10000 tokens). The question was not sent to the AI. Please try again tomorrow.",
+  "answer": "The configured daily AI budget has been reached (daily token budget of 10000 tokens). The question was not sent to the AI. Please try again tomorrow.",
   "sources": [],
   "blocked": true
 }
@@ -287,6 +294,8 @@ Real output after the optimized experiment run (20 questions; experiment profile
   "recentBlockedRequests": []
 }
 ```
+Newer versions also return `"serviceToday": { "costUsed": ..., "costLimit": 0.5 }` — what all users together have spent today.
+
 The `breakdown` shows **where input tokens are spent**: fixed rules, retrieved policy text, conversation history and the question.
 `estimatedCost` also includes the one-time indexing of the knowledge base (754 embedding tokens).
 In this run, history (3,998) was the largest part of the input, ahead of policy context (2,417), because all 20 questions were in one conversation.
@@ -328,6 +337,7 @@ In this run, history (3,998) was the largest part of the input, ahead of policy 
 - Cost = `input/1000 × input price + output/1000 × output price + embedding/1000 × embedding price`, all prices from configuration.
 - Every request records input, context, history, question, output, embedding tokens and cost.
 - Before any spending, `BudgetService` checks the user's tokens and cost **for today**. If a limit is reached: the LLM call is stopped, a clear message is returned (`blocked: true`), and the blocked request is recorded (`blockedByBudget`, `recentBlockedRequests`). Counters restart each new day.
+- A **service-wide** daily cost limit (`max-daily-cost-total`) applies to all users together. Users are identified by a header or IP, so someone could switch ids to get a fresh per-user budget; the service-wide limit caps the total spend anyway. `DELETE /api/usage` resets only the statistics, never the budgets.
 
 ### 5. Rate limiting (`RateLimitFilter`)
 - Bucket4j token bucket per user/IP: `requests-per-minute` tokens, refilled every minute.
@@ -381,7 +391,7 @@ Script: `experiment/run-experiment.ps1` → results in `experiment/`.
 ## Testing
 
 ```powershell
-.\mvnw test        # 34 tests, ~30 s, no network, no cost
+.\mvnw test        # 36 tests, ~30 s, no network, no cost
 ```
 Tests use `FakeLlmClient` (bag-of-words embeddings + an answer picked from the context), so they are deterministic and free.
 
@@ -392,7 +402,7 @@ Tests use `FakeLlmClient` (bag-of-words embeddings + an answer picked from the c
 | Unsupported question / hallucination | `ChatServiceTest.doesNotInventAnswersAndSkipsTheAiCall` — CEO salary, revenue, employees |
 | Rate limit | `RateLimitFilterTest` (11th request → 429, per-user buckets) and `ChatControllerTest.rateLimitReturns429` |
 | Token limit | `TokenAndMemoryTest` — prompt ≤ `max-input-tokens`, history dropped first, baseline not trimmed |
-| Cost budget | `ChatServiceTest.stopsTheAiCallWhenTheDailyBudgetIsReached`, `budgetIsPerUserAndStartsAgainTomorrow` |
+| Cost budget | `ChatServiceTest.stopsTheAiCallWhenTheDailyBudgetIsReached`, `budgetIsPerUserAndStartsAgainTomorrow`, `serviceWideBudgetBlocksEveryUser`, `resettingStatisticsDoesNotResetTheBudget` |
 | Conversation memory | `TokenAndMemoryTest` (window + summary, history cap) and `ChatServiceTest.keepsAMultiTurnConversation` |
 | Controller / service | `ChatControllerTest` (chat, validation 400, history, ownership 404, clear 204, usage), `ChatServiceTest` |
 
@@ -408,6 +418,34 @@ The real OpenAI path was validated with the experiment script (20/20 correct in 
 - Users can only read or delete their own conversations (others get 404).
 - Error responses do not expose stack traces; unexpected errors return a generic 500.
 - Only the `health` actuator endpoint is exposed.
+
+---
+
+## Deployment
+
+The project has a `Dockerfile`: it builds the jar, then runs it on a small Java 17 runtime image as a non-root user.
+The OpenAI key is **not** in the image; it is passed as the `OPENAI_API_KEY` environment variable.
+
+### Render (free plan)
+1. Push the project to GitHub.
+2. On render.com: **New → Web Service** → pick the repository. Render detects the `Dockerfile`.
+3. Instance type: **Free**.
+4. Environment variables: `OPENAI_API_KEY` = your key.
+5. Health check path: `/actuator/health`.
+6. **Deploy**. The app is then available at `https://<service-name>.onrender.com`.
+
+Notes:
+- Render passes the port in `PORT`; the app reads it (`server.port: ${PORT:8080}`).
+- `forward-headers-strategy: native` makes the rate limit and budgets use the real visitor IP instead of Render's proxy.
+- The JVM is limited to 70 % of the container memory (`JAVA_TOOL_OPTIONS`); the app uses about 300 MB, within the free plan's 512 MB.
+- Free instances sleep when idle; the first request after a pause takes longer.
+- Spending is capped by the service-wide daily budget (`max-daily-cost-total: 0.50`) and by the prepaid OpenAI credit (auto-recharge off).
+
+### Any Docker host
+```bash
+docker build -t ai-policy-chatbot .
+docker run -p 8080:8080 -e OPENAI_API_KEY=sk-... ai-policy-chatbot
+```
 
 ---
 
@@ -441,6 +479,7 @@ The requirements mention Spring Boot 3.x. Spring Initializr (start.spring.io) an
 chatbot/
 ├── pom.xml
 ├── README.md
+├── Dockerfile                      container build for deployment
 ├── experiment/
 │   ├── run-experiment.ps1          baseline vs optimized script
 │   ├── comparison.md               results table
@@ -461,5 +500,5 @@ chatbot/
     │   ├── application.yml, application-experiment.yml, application-baseline.yml
     │   ├── knowledge-base/*.txt
     │   └── static/index.html
-    └── test/java/com/intern/chatbot/   34 JUnit tests + FakeLlmClient
+    └── test/java/com/intern/chatbot/   36 JUnit tests + FakeLlmClient
 ```

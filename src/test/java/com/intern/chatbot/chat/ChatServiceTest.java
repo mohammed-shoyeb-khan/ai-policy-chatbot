@@ -81,6 +81,31 @@ class ChatServiceTest {
     }
 
     @Test
+    void serviceWideBudgetBlocksEveryUser() {
+        // Total limit for all users together is tiny, so it is reached after one answer.
+        TestFixtures.App small = new TestFixtures.App(
+                TestFixtures.props("optimized", 4000, 1200, 10_000, 0.10, 0.00001));
+        ChatRequest question = new ChatRequest(null, "How many annual leave days do I get?");
+
+        assertThat(small.chat.chat("user-1", question).blocked()).isFalse();
+        ChatResponse otherUser = small.chat.chat("user-2", question);
+
+        assertThat(otherUser.blocked()).isTrue();
+        assertThat(otherUser.answer()).contains("for all users");
+    }
+
+    @Test
+    void resettingStatisticsDoesNotResetTheBudget() {
+        TestFixtures.App small = new TestFixtures.App(TestFixtures.props("optimized", 4000, 1200, 50, 0.10));
+        ChatRequest question = new ChatRequest(null, "How many annual leave days do I get?");
+        small.chat.chat("user-1", question);
+
+        small.usage.reset();
+
+        assertThat(small.chat.chat("user-1", question).blocked()).isTrue();
+    }
+
+    @Test
     void keepsAMultiTurnConversation() {
         ChatResponse first = ask(null, "How many annual leave days do I get?");
         ChatResponse second = ask(first.conversationId(), "And how many sick leave days?");

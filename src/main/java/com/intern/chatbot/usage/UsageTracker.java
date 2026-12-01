@@ -60,7 +60,12 @@ public class UsageTracker {
             Breakdown breakdown,
             Averages averages,
             Today today,
+            ServiceToday serviceToday,
             List<BlockedRequest> recentBlockedRequests) {
+    }
+
+    /** What the whole service (all users together) has spent today. */
+    public record ServiceToday(double costUsed, double costLimit) {
     }
 
     /** Where the input tokens went. */
@@ -98,6 +103,7 @@ public class UsageTracker {
     private double cost;
     private final Deque<BlockedRequest> blocked = new ArrayDeque<>();
     private final Map<String, DailyUsage> daily = new HashMap<>();
+    private DailyUsage service;   // all users together, today
 
     public UsageTracker(Clock clock, AiProperties props, CostCalculator costs) {
         this.clock = clock;
@@ -121,6 +127,21 @@ public class UsageTracker {
 
         DailyUsage today = today(userId);
         daily.put(userId, new DailyUsage(today.date(), today.tokens() + u.totalTokens(), today.cost() + u.cost()));
+        addToService(u.totalTokens(), u.cost());
+    }
+
+    private void addToService(long tokens, double addedCost) {
+        DailyUsage s = serviceToday();
+        service = new DailyUsage(s.date(), s.tokens() + tokens, s.cost() + addedCost);
+    }
+
+    /** Today's usage of the whole service (starts again at zero every new day). */
+    public synchronized DailyUsage serviceToday() {
+        LocalDate date = LocalDate.now(clock);
+        if (service == null || !service.date().equals(date)) {
+            service = new DailyUsage(date, 0, 0);
+        }
+        return service;
     }
 
     public synchronized void recordBlocked(String userId, String reason) {
@@ -139,6 +160,7 @@ public class UsageTracker {
     public synchronized void recordIndexing(int tokens) {
         indexingTokens += tokens;
         cost += costs.embeddingCost(tokens);
+        addToService(0, costs.embeddingCost(tokens));
     }
 
     /** Today's usage for one user (starts again at zero every new day). */
@@ -173,17 +195,20 @@ public class UsageTracker {
                         CostCalculator.round(cost / n)),
                 new Today(userId, mine.tokens(), props.budget().maxDailyTokensPerUser(),
                         CostCalculator.round(mine.cost()), props.budget().maxDailyCostPerUser()),
+                new ServiceToday(CostCalculator.round(serviceToday().cost()), props.budget().maxDailyCostTotal()),
                 new ArrayList<>(blocked));
     }
 
-    /** Start counting from zero (handy between the two experiment runs). */
+    /**
+     * Start the statistics from zero (handy between the two experiment runs).
+     * The daily budgets are NOT reset, so nobody can use this to get around them.
+     */
     public synchronized void reset() {
         requests = llmCalls = blockedByBudget = rateLimited = 0;
         inputTokens = outputTokens = systemTokens = contextTokens = historyTokens = 0;
         questionTokens = queryEmbeddingTokens = indexingTokens = 0;
         cost = 0;
         blocked.clear();
-        daily.clear();
     }
 
     private static double round1(double value) {

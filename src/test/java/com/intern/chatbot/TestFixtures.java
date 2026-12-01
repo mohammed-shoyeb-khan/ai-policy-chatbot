@@ -27,10 +27,15 @@ public final class TestFixtures {
     /** Same limits as application.yml (min-similarity tuned for the fake embeddings). */
     public static AiProperties props(String mode, int maxInputTokens, int maxHistoryTokens,
                                      long dailyTokens, double dailyCost) {
+        return props(mode, maxInputTokens, maxHistoryTokens, dailyTokens, dailyCost, 0);
+    }
+
+    public static AiProperties props(String mode, int maxInputTokens, int maxHistoryTokens,
+                                     long dailyTokens, double dailyCost, double dailyCostTotal) {
         return new AiProperties(mode, 5, 0.35, maxInputTokens, 500, 5, maxHistoryTokens, 5,
                 new AiProperties.Baseline(15, 1000),
                 new AiProperties.Pricing(0.00015, 0.0006, 0.00002),
-                new AiProperties.Budget(dailyTokens, dailyCost));
+                new AiProperties.Budget(dailyTokens, dailyCost, dailyCostTotal));
     }
 
     public static AiProperties props() {

@@ -30,9 +30,13 @@ public class BudgetService {
         DailyUsage today = usage.today(userId);
         long maxTokens = props.budget().maxDailyTokensPerUser();
         double maxCost = props.budget().maxDailyCostPerUser();
+        double maxServiceCost = props.budget().maxDailyCostTotal();
 
         String reason = null;
-        if (today.tokens() >= maxTokens) {
+        if (maxServiceCost > 0 && usage.serviceToday().cost() >= maxServiceCost) {
+            // Safety net for a public deployment: all users together cannot spend more than this per day.
+            reason = "total daily cost budget of $" + maxServiceCost + " for all users";
+        } else if (today.tokens() >= maxTokens) {
             reason = "daily token budget of " + maxTokens + " tokens";
         } else if (today.cost() >= maxCost) {
             reason = "daily cost budget of $" + maxCost;
@@ -41,7 +45,7 @@ public class BudgetService {
             return Optional.empty();
         }
         usage.recordBlocked(userId, "Reached " + reason);
-        return Optional.of("Your configured daily AI budget has been reached (" + reason
+        return Optional.of("The configured daily AI budget has been reached (" + reason
                 + "). The question was not sent to the AI. Please try again tomorrow.");
     }
 }

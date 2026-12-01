@@ -10,6 +10,7 @@ ai:
   budget:
     max-daily-tokens-per-user: 1000000
     max-daily-cost-per-user: 10.0
+    max-daily-cost-total: 10.0
 
 rate-limit:
   requests-per-minute: 1000

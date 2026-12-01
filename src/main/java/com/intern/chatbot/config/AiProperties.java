@@ -30,8 +30,11 @@ public record AiProperties(
                           double embeddingCostPer1kTokens) {
     }
 
-    /** Daily limits per user. */
-    public record Budget(long maxDailyTokensPerUser, double maxDailyCostPerUser) {
+    /**
+     * Daily limits per user, plus one limit for the whole service (all users together).
+     * maxDailyCostTotal = 0 means "no service-wide limit".
+     */
+    public record Budget(long maxDailyTokensPerUser, double maxDailyCostPerUser, double maxDailyCostTotal) {
     }
 
     public boolean isBaseline() {
