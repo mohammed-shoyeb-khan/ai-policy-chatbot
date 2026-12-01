@@ -1,0 +1,36 @@
+﻿{
+    "mode":  "optimized",
+    "requests":  20,
+    "llmCalls":  19,
+    "answeredWithoutLlm":  1,
+    "blockedByBudget":  0,
+    "rateLimited":  0,
+    "inputTokens":  7993,
+    "outputTokens":  349,
+    "totalTokens":  8342,
+    "estimatedCost":  0.001428,
+    "breakdown":  {
+                      "systemPromptTokens":  1140,
+                      "contextTokens":  2417,
+                      "historyTokens":  3998,
+                      "questionTokens":  172,
+                      "queryEmbeddingTokens":  204,
+                      "indexingEmbeddingTokens":  754
+                  },
+    "averages":  {
+                     "inputTokensPerRequest":  399.7,
+                     "outputTokensPerRequest":  17.5,
+                     "totalTokensPerRequest":  417.1,
+                     "costPerRequest":  7.1E-05
+                 },
+    "today":  {
+                  "userId":  "experiment-optimized",
+                  "tokensUsed":  8342,
+                  "tokenLimit":  1000000,
+                  "costUsed":  0.001412,
+                  "costLimit":  10.0
+              },
+    "recentBlockedRequests":  [
+
+                              ]
+}

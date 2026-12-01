@@ -1,0 +1,4 @@
+# Baseline mode for the experiment: no chunk filtering, no de-duplication,
+# full conversation history, larger top-K and output limit (see ai.baseline in application.yml).
+ai:
+  mode: baseline

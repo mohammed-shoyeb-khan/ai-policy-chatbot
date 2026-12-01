@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: chatbot
+
+  # ---------- OpenAI connection (Spring AI) ----------
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}         # read from your computer, never written here
+      chat:
+        options:
+          model: gpt-4o-mini             # cheap model with predictable token usage
+          temperature: 0.0               # same question -> same answer
+      embedding:
+        options:
+          model: text-embedding-3-small
+    model:                               # switch off the OpenAI features we don't use
+      image: none
+      audio:
+        speech: none
+        transcription: none
+      moderation: none
+
+server:
+  port: 8080
+
+# ---------- Chatbot limits ----------
+ai:
+  mode: optimized                      # "optimized" or "baseline" (for the experiment)
+
+  top-k: 5                             # how many pieces of text to search for
+  min-similarity: 0.30                 # pieces less similar than this are thrown away
+  max-input-tokens: 4000               # the whole message sent to the AI
+  max-output-tokens: 500               # the longest answer allowed
+  max-context-chunks: 5                # most policy pieces sent to the AI
+  max-history-tokens: 1200             # most chat history sent to the AI
+  recent-exchanges: 5                  # last 5 question+answer pairs kept word for word
+
+  baseline:                            # used only when mode = baseline
+    top-k: 15
+    max-output-tokens: 1000
+
+  pricing:                             # copy these from the OpenAI pricing page
+    input-cost-per-1k-tokens: 0.00015
+    output-cost-per-1k-tokens: 0.0006
+    embedding-cost-per-1k-tokens: 0.00002
+
+  budget:
+    max-daily-tokens-per-user: 10000
+    max-daily-cost-per-user: 0.10
+
+# ---------- Rate limit ----------
+rate-limit:
+  requests-per-minute: 10
+
+# ---------- Security ----------
+security:
+  cors-allowed-origins: http://localhost:8080
+
+# ---------- Health page ----------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Policy Chatbot</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; background: #f6f7f9; color: #1d1f23; }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    .sub { color: #666; margin-top: 0; font-size: 14px; }
+    #chat { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 12px; height: 420px; overflow-y: auto; }
+    .msg { margin: 10px 0; padding: 10px 12px; border-radius: 8px; line-height: 1.4; white-space: pre-wrap; }
+    .user { background: #e8f0fe; margin-left: 60px; }
+    .bot { background: #f1f3f4; margin-right: 60px; }
+    .error { background: #fdecea; color: #a50e0e; }
+    .meta { font-size: 12px; color: #666; margin-top: 6px; }
+    form { display: flex; gap: 8px; margin-top: 12px; }
+    input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
+    button { padding: 10px 14px; border: 0; border-radius: 8px; background: #1a73e8; color: #fff; font-size: 14px; cursor: pointer; }
+    button.secondary { background: #e0e0e0; color: #222; }
+    button:disabled { opacity: .5; cursor: default; }
+    .bar { display: flex; gap: 8px; margin-top: 8px; align-items: center; font-size: 13px; color: #555; }
+    pre { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 10px; font-size: 12px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Company Policy Chatbot</h1>
+  <p class="sub">Answers only from the company policy files. Shows sources, tokens and cost for every answer.</p>
+
+  <div id="chat"></div>
+
+  <form id="form">
+    <input id="message" maxlength="1000" placeholder="Ask a question, e.g. How many annual leave days do I get?" autocomplete="off">
+    <button id="send" type="submit">Send</button>
+  </form>
+
+  <div class="bar">
+    <button class="secondary" id="newChat" type="button">New conversation</button>
+    <button class="secondary" id="clearChat" type="button">Clear conversation</button>
+    <button class="secondary" id="showUsage" type="button">Show usage</button>
+    <span id="convLabel"></span>
+  </div>
+
+  <pre id="usage" hidden></pre>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('message');
+    const send = document.getElementById('send');
+    let conversationId = localStorage.getItem('conversationId') || '';
+
+    function label() {
+      document.getElementById('convLabel').textContent = conversationId ? 'Conversation: ' + conversationId : 'New conversation';
+    }
+
+    function add(text, cls, meta) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + cls;
+      div.textContent = text;
+      if (meta) {
+        const m = document.createElement('div');
+        m.className = 'meta';
+        m.textContent = meta;
+        div.appendChild(m);
+      }
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function loadHistory() {
+      label();
+      if (!conversationId) return;
+      const res = await fetch('/api/conversations/' + encodeURIComponent(conversationId));
+      if (!res.ok) { conversationId = ''; localStorage.removeItem('conversationId'); label(); return; }
+      const data = await res.json();
+      data.messages.forEach(m => add(m.content, m.role === 'user' ? 'user' : 'bot'));
+    }
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = input.value.trim();
+      if (!message) return;
+      add(message, 'user');
+      input.value = '';
+      send.disabled = true;
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ conversationId, message })
+        });
+        const data = await res.json();
+        if (!res.ok) { add(data.message || 'Error', 'msg error'); return; }
+        conversationId = data.conversationId;
+        localStorage.setItem('conversationId', conversationId);
+        label();
+        const u = data.usage;
+        const meta = (data.sources.length ? 'Sources: ' + data.sources.join(', ') + '  |  ' : '')
+          + 'Tokens: ' + u.inputTokens + ' in + ' + u.outputTokens + ' out = ' + u.totalTokens
+          + '  |  Cost: $' + u.estimatedCost;
+        add(data.answer, data.blocked ? 'error' : 'bot', meta);
+      } catch (err) {
+        add('Could not reach the server.', 'error');
+      } finally {
+        send.disabled = false;
+        input.focus();
+      }
+    });
+
+    document.getElementById('newChat').addEventListener('click', () => {
+      conversationId = '';
+      localStorage.removeItem('conversationId');
+      chat.innerHTML = '';
+      label();
+    });
+
+    document.getElementById('clearChat').addEventListener('click', async () => {
+      if (conversationId) {
+        await fetch('/api/conversations/' + encodeURIComponent(conversationId), { method: 'DELETE' });
+      }
+      conversationId = '';
+      localStorage.removeItem('conversationId');
+      chat.innerHTML = '';
+      label();
+    });
+
+    document.getElementById('showUsage').addEventListener('click', async () => {
+      const box = document.getElementById('usage');
+      const res = await fetch('/api/usage');
+      box.textContent = JSON.stringify(await res.json(), null, 2);
+      box.hidden = false;
+    });
+
+    loadHistory();
+  </script>
+</body>
+</html>
