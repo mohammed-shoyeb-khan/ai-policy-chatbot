@@ -5,31 +5,35 @@
     "answeredWithoutLlm":  1,
     "blockedByBudget":  0,
     "rateLimited":  0,
-    "inputTokens":  7993,
-    "outputTokens":  349,
-    "totalTokens":  8342,
-    "estimatedCost":  0.001428,
+    "inputTokens":  8613,
+    "outputTokens":  354,
+    "totalTokens":  8967,
+    "estimatedCost":  0.001524,
     "breakdown":  {
-                      "systemPromptTokens":  1140,
+                      "systemPromptTokens":  1729,
                       "contextTokens":  2417,
-                      "historyTokens":  3998,
+                      "historyTokens":  4029,
                       "questionTokens":  172,
                       "queryEmbeddingTokens":  204,
                       "indexingEmbeddingTokens":  754
                   },
     "averages":  {
-                     "inputTokensPerRequest":  399.7,
-                     "outputTokensPerRequest":  17.5,
-                     "totalTokensPerRequest":  417.1,
-                     "costPerRequest":  7.1E-05
+                     "inputTokensPerRequest":  430.7,
+                     "outputTokensPerRequest":  17.7,
+                     "totalTokensPerRequest":  448.4,
+                     "costPerRequest":  7.6E-05
                  },
     "today":  {
                   "userId":  "experiment-optimized",
-                  "tokensUsed":  8342,
+                  "tokensUsed":  8967,
                   "tokenLimit":  1000000,
-                  "costUsed":  0.001412,
+                  "costUsed":  0.001508,
                   "costLimit":  10.0
               },
+    "serviceToday":  {
+                         "costUsed":  0.001524,
+                         "costLimit":  10.0
+                     },
     "recentBlockedRequests":  [
 
                               ]

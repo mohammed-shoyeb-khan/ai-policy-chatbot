@@ -128,7 +128,7 @@ The code is split into folders, each with one job: `chat`, `config`, `llm`, `mem
 4. Restarted in **baseline** mode: `"-Dspring-boot.run.profiles=experiment,baseline"`
 5. Ran the script again → **20 / 20** + a comparison table in `experiment/comparison.md`
 
-**Result:** **−53% tokens, −50% cost**, same quality (see Part 11).
+**Result:** **−51% tokens, −48% cost**, same quality (see Part 11). (Re-run after the WFH fix in Phase 14.)
 
 ---
 
@@ -218,6 +218,20 @@ All 20 validation questions + memory + empty-message checks → **22 / 22 passed
 
 Cost of the whole check: **$0.00085**.
 
+**Then I re-checked the requirement's 4 example questions** and found one mistake:
+*"Can I work from home three days every week?"* was answered *"I could not find..."*.
+The policy says **2** days, so the strict "not found" rule made the AI refuse.
+
+| Step | What I did |
+|---|---|
+| Fix | Added one rule for the AI: *for yes/no questions, answer yes or no and state the real limit* |
+| Test | All 20 questions + the 4 examples again with the real AI → all correct |
+| Online | `git push`, then Render → **Manual Deploy** (the automatic deploy hadn't switched to the new version) |
+| Result | *"No, eligible employees may work from home up to 2 working days per week..."* ✅ |
+| Experiment | Re-run, because the new rule adds ~31 tokens to every question → **−51% tokens, −48% cost**, 20/20 in both modes |
+
+**Lesson:** test with the **exact** example questions from the requirements, and always check the online version after deploying.
+
 ---
 
 ## Phase 15 — Saving everything 💾
@@ -289,7 +303,7 @@ The AI is like a **taxi**: the longer the ride, the more you pay.
 
 - The AI counts text in small pieces called **tokens** (1 token ≈ half a word).
 - You pay for tokens you **send** to it, and tokens it **writes back**.
-- One question ≈ **235 tokens** ≈ **$0.00004** (very, very small).
+- One question ≈ **265 tokens** ≈ **$0.00005** (very, very small).
 
 **My project's big goal:** send the AI **only what it needs**, so I pay **less**.
 
@@ -416,8 +430,8 @@ I ran the same **20 questions** in two ways:
 |---|---|---|
 | Rule lines sent | 15 | about 4 |
 | Chat memory | everything | short version |
-| Tokens per question | 881 | 417 |
-| Money per question | $0.000141 | $0.000071 |
+| Tokens per question | 911 | 448 |
+| Money per question | $0.000145 | $0.000076 |
 | Correct answers | 20 / 20 | 20 / 20 |
 
 **Result:** the smart way uses **half the money**, with the **same good answers**. 🎉
@@ -470,7 +484,7 @@ ANSWER + file name + tokens + cost  -->  back to ME
 >
 > To control cost, it sends **only the useful lines**, keeps a **short chat memory**, limits the **size** of what goes in and out, counts **tokens and cost** for every question, has a **daily money limit**, and a **10-per-minute speed limit**.
 >
-> In my test, the smart mode used **53% fewer tokens** and **50% less money** than the wasteful mode, with **20 out of 20 correct**. It has **36 automatic tests**, it's on **GitHub**, and it's **online** on Render."
+> In my test, the smart mode used **51% fewer tokens** and **48% less money** than the wasteful mode, with **20 out of 20 correct**. It has **36 automatic tests**, it's on **GitHub**, and it's **online** on Render."
 
 ---
 

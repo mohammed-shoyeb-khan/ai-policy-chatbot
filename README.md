@@ -37,8 +37,8 @@ Besides answering, it controls **retrieval quality**, **conversation size**, **t
 ## Results at a glance
 
 - **20 / 20** validation questions answered correctly (17 known answers + 3 "not found" hallucination checks).
-- Optimized mode uses **53 % fewer tokens** and **50 % less cost** per request than the baseline, with the same accuracy.
-- Average optimized request: **~400 input + ~17 output tokens ≈ $0.00007**.
+- Optimized mode uses **51 % fewer tokens** and **48 % less cost** per request than the baseline, with the same accuracy.
+- Average optimized request: **~431 input + ~18 output tokens ≈ $0.000076**.
 - Questions with no relevant policy text are answered "not found" **without calling the LLM** when retrieval finds nothing.
 
 ---
@@ -272,33 +272,34 @@ Real output after the optimized experiment run (20 questions; experiment profile
   "answeredWithoutLlm": 1,
   "blockedByBudget": 0,
   "rateLimited": 0,
-  "inputTokens": 7993,
-  "outputTokens": 349,
-  "totalTokens": 8342,
-  "estimatedCost": 0.001428,
+  "inputTokens": 8613,
+  "outputTokens": 354,
+  "totalTokens": 8967,
+  "estimatedCost": 0.001524,
   "breakdown": {
-    "systemPromptTokens": 1140,
+    "systemPromptTokens": 1729,
     "contextTokens": 2417,
-    "historyTokens": 3998,
+    "historyTokens": 4029,
     "questionTokens": 172,
     "queryEmbeddingTokens": 204,
     "indexingEmbeddingTokens": 754
   },
   "averages": {
-    "inputTokensPerRequest": 399.7,
-    "outputTokensPerRequest": 17.5,
-    "totalTokensPerRequest": 417.1,
-    "costPerRequest": 0.000071
+    "inputTokensPerRequest": 430.7,
+    "outputTokensPerRequest": 17.7,
+    "totalTokensPerRequest": 448.4,
+    "costPerRequest": 0.000076
   },
-  "today": { "userId": "experiment-optimized", "tokensUsed": 8342, "tokenLimit": 1000000, "costUsed": 0.001412, "costLimit": 10.0 },
+  "today": { "userId": "experiment-optimized", "tokensUsed": 8967, "tokenLimit": 1000000, "costUsed": 0.001508, "costLimit": 10.0 },
+  "serviceToday": { "costUsed": 0.001524, "costLimit": 10.0 },
   "recentBlockedRequests": []
 }
 ```
-Newer versions also return `"serviceToday": { "costUsed": ..., "costLimit": 0.5 }` — what all users together have spent today.
+`serviceToday` is what all users together have spent today (the normal limit is $0.50; the experiment profile raises it).
 
 The `breakdown` shows **where input tokens are spent**: fixed rules, retrieved policy text, conversation history and the question.
 `estimatedCost` also includes the one-time indexing of the knowledge base (754 embedding tokens).
-In this run, history (3,998) was the largest part of the input, ahead of policy context (2,417), because all 20 questions were in one conversation.
+In this run, history (4,029) was the largest part of the input, ahead of policy context (2,417), because all 20 questions were in one conversation.
 
 ---
 
@@ -318,6 +319,8 @@ In this run, history (3,998) was the largest part of the input, ahead of policy 
 **Hallucination control (two layers):**
 1. If retrieval finds no chunk above `min-similarity`, the app answers *"I could not find that information in the available knowledge base."* **without calling the LLM**.
 2. Otherwise the system prompt instructs the model to answer only from the context and to reply with exactly that sentence when the answer is missing. Sources are hidden when the whole answer is "not found".
+
+**Yes/no questions:** the rules also tell the model to answer "Can I ...?" questions with yes or no and the actual limit. Example: *"Can I work from home three days every week?"* → *"No, eligible employees may work from home up to 2 working days per week..."* (without this rule, the strict "not found" rule made the model refuse).
 
 **Follow-up questions:** short questions (< 6 words, e.g. "And sick leave?") get the previous user question added to the *search text* only, so retrieval still finds the right policy.
 
@@ -363,22 +366,23 @@ Script: `experiment/run-experiment.ps1` → results in `experiment/`.
 
 | Metric (average per request) | Baseline | Optimized | Change |
 |---|---:|---:|---:|
-| Input tokens | 862.4 | 399.6 | **−54 %** |
+| Input tokens | 893.0 | 430.6 | **−52 %** |
 | – of which policy context | 438.7 | 120.8 | **−72 %** |
-| – of which conversation history | 340.8 | 199.9 | **−41 %** |
-| Output tokens | 18.0 | 17.4 | −3 % |
-| Total tokens | 880.5 | 417.1 | **−53 %** |
+| – of which conversation history | 340.3 | 201.4 | **−41 %** |
+| Output tokens | 17.9 | 17.7 | −1 % |
+| Total tokens | 910.8 | 448.4 | **−51 %** |
 | Policy chunks sent | 15 | 4.1 | **−73 %** |
-| Estimated cost per request (USD) | 0.000141 | 0.000071 | **−50 %** |
-| Total cost, 20 questions (USD) | 0.002810 | 0.001412 | **−50 %** |
+| Estimated cost per request (USD) | 0.000145 | 0.000076 | **−48 %** |
+| Total cost, 20 questions (USD) | 0.002898 | 0.001511 | **−48 %** |
 | Correct answers | 20 / 20 | 20 / 20 | same |
 
 ### Explanation
 - **Context trimming and de-duplication** gave the biggest saving (−72 % context tokens): most questions need 1–2 policy lines, but the baseline sent 15.
-- **History window + summary** cut history tokens by 41 %. The gap grows with longer conversations: baseline history grows without limit (input reached 1,218 tokens at question 20), while optimized history stops at the cap.
+- **History window + summary** cut history tokens by 41 %. The gap grows with longer conversations: baseline history grows without limit (input reached 1,246 tokens at question 20), while optimized history stops at the cap.
 - **Output tokens barely changed**: answers are short anyway; the output limit is a safety cap, not a saving here.
 - **Skipping the LLM** when retrieval finds nothing saved a full call for one of the three "not found" questions.
-- The cost saving (−50 %) is a little smaller than the token saving (−53 %) because output tokens cost 4× more than input tokens and were not reduced.
+- The cost saving (−48 %) is a little smaller than the token saving (−51 %) because output tokens cost 4× more than input tokens and were not reduced.
+- The fixed rules (system prompt, ~91 tokens) are sent in both modes, so they are not reduced either.
 
 ### Trade-offs
 - A higher `min-similarity` or a lower `top-k` saves more tokens but risks dropping a useful chunk for vaguely worded questions. 0.30 / 5 kept 20/20 correct.
@@ -453,6 +457,7 @@ docker run -p 8080:8080 -e OPENAI_API_KEY=PASTE-YOUR-REAL-KEY-HERE ai-policy-cha
 
 - **Spring AI** for the OpenAI connection (chat + embeddings), hidden behind a small `LlmClient` interface. The rest of the app does not depend on Spring AI, and tests swap in a fake client.
 - **Model name passed on every request.** In Spring AI 2.1, per-request options replace the configured defaults, so the client sets the model, temperature and output limit explicitly. Without this, Spring AI fell back to its own default reasoning model, which added hidden reasoning tokens (227 output tokens instead of 14).
+- **A yes/no rule in the prompt.** Re-checking the requirement's example questions showed that *"Can I work from home three days every week?"* was answered "not found": the policy says 2 days, so the strict rule made the model refuse. One extra rule (answer yes/no and state the real limit) fixed it; all 20 validation questions were re-run with the real model afterwards (20/20).
 - **`gpt-4o-mini`** — cheap, and its token usage is predictable (no hidden reasoning tokens), which makes the token/cost numbers easy to measure and explain.
 - **In-memory vector store** — the knowledge base is 33 chunks; a database (pgvector/Chroma) would add setup without benefit at this size. The `VectorStore` class is small and could be replaced.
 - **Line-based chunking** — every policy line is one self-contained rule, so line chunks give precise retrieval and accurate sources. The title prefix keeps meaning.
