@@ -2,9 +2,10 @@
 
 Very simple words. Short parts. Read one part, then the next.
 
-**This guide has 2 halves:**
+**This guide has 3 sections:**
 - **Part 0** = my **full journey**, from the first message to the end (what I did, in order, and why).
 - **Parts 1–15** = **how the chatbot works** (the ideas behind it).
+- **Part 16** = **every tool**: WHY it's needed, WHAT it is, HOW I use it, plus my everyday workflow.
 
 ---
 
@@ -483,6 +484,213 @@ Cover the answers and try:
 4. **What happens if no rule matches?** → It says "I could not find...", and the AI is not used, so it's free.
 5. **Speed limit vs money limit?** → Speed = how **often** (10 a minute). Money = how **much** (per day).
 6. **Why does the terminal never finish?** → The chatbot is a website that keeps **waiting** for questions.
+
+---
+
+# Part 16: Every tool — WHY, WHAT, HOW
+
+For each tool:
+- **WHY** → what problem it solves
+- **WHAT** → what it is, in one sentence
+- **HOW** → what I actually do with it
+
+## 🗺️ The whole workflow in one picture
+
+```
+ 1. SET UP          2. BUILD             3. RUN & USE          4. CHECK
+ ─────────          ───────              ───────────           ───────
+ winget             IntelliJ             mvnw (Maven)          JUnit tests
+ Java 17            Spring Boot          localhost:8080        experiment script
+ Git                pom.xml              Chrome
+ IntelliJ           application.yml      OpenAI (AI brain)
+ OpenAI key         Spring AI, Bucket4j,
+                    JTokkit
+
+ 5. SAVE & SHARE    6. GO ONLINE
+ ──────────────     ───────────
+ Git                Dockerfile
+ GitHub             Render
+                    (env variable = key)
+```
+
+**The daily loop:** edit code → `mvnw` run → try in Chrome → `mvnw test` → `git push` → Render updates the online site.
+
+---
+
+## STAGE 1: SET UP (done once)
+
+### 🔧 PowerShell / Terminal
+- **WHY:** some jobs have no buttons; you must type commands.
+- **WHAT:** a text window where you type commands to the computer.
+- **HOW:** inside IntelliJ, press **Alt + F12**. Type a command and press **Enter**.
+
+### 📦 winget
+- **WHY:** installing programs by hand (website → download → click Next...) is slow.
+- **WHAT:** Windows' built-in "app store" for the terminal.
+- **HOW:** `winget install Microsoft.OpenJDK.17` (and the same for Git and IntelliJ).
+
+### ☕ Java 17
+- **WHY:** the project rules say "Java 17 or newer", and the code is written in Java.
+- **WHAT:** the language **and** the engine that runs Java programs.
+- **HOW:** I never "open" it. Check it with `java -version`.
+
+### 💡 IntelliJ IDEA
+- **WHY:** I need one place to see, edit and run all my project files.
+- **WHAT:** a code editor plus tools (an "IDE").
+- **HOW:** open the `chatbot` project. Files are on the left, the terminal at the bottom (**Alt + F12**), the preview icon shows `.md` files nicely.
+
+### 🔑 OpenAI account + API key
+- **WHY:** the chatbot needs an AI to write answers, and to understand meaning (embeddings).
+- **WHAT:** a paid service. The **key** is a secret password that proves "this is me, charge my account".
+- **HOW:** `platform.openai.com` → add $5 (auto-reload **off**) → create a key → save it with `setx OPENAI_API_KEY "sk-..."` → restart IntelliJ.
+- ⚠️ **Never put the key in the code.** Anyone who sees it could spend my money.
+
+---
+
+## STAGE 2: BUILD (the project itself)
+
+### 🌱 Spring Boot
+- **WHY:** building a web server from zero in Java would take weeks.
+- **WHAT:** a ready-made "kit" for Java web apps: web server, settings, errors, JSON, and more.
+- **HOW:** IntelliJ → New Project → **Spring Boot**. Version **4.2.0** (3.x wasn't offered).
+
+### 📋 pom.xml (and Maven)
+- **WHY:** my project uses code written by others (libraries). Something must download them, in the right versions.
+- **WHAT:** the **shopping list** of libraries. Maven reads it and downloads everything.
+- **HOW:** I rarely touch it. It lists: Spring Web, Validation, Actuator, Spring AI, Bucket4j, JTokkit, test tools.
+
+### ⚙️ application.yml
+- **WHY:** limits and prices change. I shouldn't have to change Java code for that, and prices **must not** be in the code (project rule).
+- **WHAT:** the **settings page** of the chatbot.
+- **HOW:** open `src/main/resources/application.yml`, change a number (for example `requests-per-minute: 10`), save, and restart.
+
+### 🤝 Spring AI
+- **WHY:** talking to OpenAI by hand needs a lot of code.
+- **WHAT:** a Spring helper that connects to OpenAI's chat and embedding models.
+- **HOW:** used inside `SpringAiLlmClient.java`. It reads the key and model names from `application.yml`.
+
+### 🧠 gpt-4o-mini (the chat model)
+- **WHY:** something must **write** the final answer in good English.
+- **WHAT:** OpenAI's cheap, fast AI model.
+- **HOW:** it gets "rules + policy lines + short memory + question", and writes 1 to 3 sentences.
+
+### 🗺️ text-embedding-3-small (the embedding model)
+- **WHY:** the search must understand **meaning**, not just exact words ("holidays" = "leave").
+- **WHAT:** turns text into a list of numbers, a spot on a "meaning map".
+- **HOW:** all 33 policy lines are mapped once; each question is mapped, then the 5 closest lines are picked.
+
+### 🚦 Bucket4j
+- **WHY:** stop one person from sending hundreds of questions (spam = cost).
+- **WHAT:** a ready-made speed-limit tool ("token bucket").
+- **HOW:** each person gets 10 "coins" per minute. Each question uses 1. No coins → **HTTP 429** "Too many requests".
+
+### 🔢 JTokkit
+- **WHY:** to stop a message from being too big, I must count tokens **before** sending it.
+- **WHAT:** a token counter that counts the same way OpenAI does.
+- **HOW:** used in `TokenCounter.java` to keep the input under 4,000 tokens.
+
+### ❤️ Actuator
+- **WHY:** someone (like Render) needs to ask "is the app alive?"
+- **WHAT:** a built-in health page.
+- **HOW:** `/actuator/health` → `{"status":"UP"}`.
+
+---
+
+## STAGE 3: RUN & USE
+
+### ▶️ mvnw (Maven wrapper)
+- **WHY:** to build and start the project with **one command**, without installing Maven.
+- **WHAT:** a small script inside my project that runs Maven for me.
+- **HOW:**
+
+| Command | What it does |
+|---|---|
+| `.\mvnw spring-boot:run` | Build + **start** the chatbot |
+| `.\mvnw test` | Run the 36 tests |
+| `.\mvnw compile` | Only check that the code builds |
+
+⚠️ Always run it **in the chatbot folder** (IntelliJ's terminal does this automatically).
+
+### 🌐 localhost:8080 + Chrome
+- **WHY:** I need a way to **talk** to the running chatbot.
+- **WHAT:** `localhost` = "this computer", `8080` = the "door number". The chatbot serves a web page there.
+- **HOW:** open `localhost:8080` in Chrome → **Ctrl + Shift + R** → **New conversation** → ask.
+- The terminal **never finishes** while it runs. Stop it with **Ctrl + C** → `Y` → **Enter**.
+
+---
+
+## STAGE 4: CHECK
+
+### ✅ JUnit tests
+- **WHY:** after every change, I must know quickly that nothing broke, without paying for the AI.
+- **WHAT:** 36 small programs that check the code automatically, using a **pretend AI**.
+- **HOW:** `.\mvnw test` → expect **Tests run: 36, Failures: 0** and **BUILD SUCCESS**.
+
+### 🧪 Experiment script
+- **WHY:** the project asks me to **prove** the savings with numbers.
+- **WHAT:** a script that asks the 20 questions in 2 modes and compares tokens and cost.
+- **HOW:** start in experiment mode → in a **second** terminal run `powershell -ExecutionPolicy Bypass -File .\experiment\run-experiment.ps1` → switch to baseline → run again → read `experiment/comparison.md`.
+
+---
+
+## STAGE 5: SAVE & SHARE
+
+### 📸 Git
+- **WHY:** save versions of my work, see what changed, and go back if something breaks.
+- **WHAT:** a "snapshot" tool for code.
+- **HOW:**
+
+| Command | Meaning |
+|---|---|
+| `git add .` | Choose all changed files |
+| `git commit -m "label"` | Take a snapshot (on my laptop) |
+| `git push` | Send it to GitHub |
+| `git status` | See what changed |
+
+### ☁️ GitHub
+- **WHY:** my mentor needs to see my code, and Render needs to download it.
+- **WHAT:** a website that stores Git projects online.
+- **HOW:** `github.com/mohammed-shoyeb-khan/ai-policy-chatbot`. It updates every time I `git push`.
+
+### 🙈 .gitignore
+- **WHY:** some files must **never** be uploaded (secrets, build junk).
+- **WHAT:** a list of files Git skips.
+- **HOW:** already set up. I don't need to touch it.
+
+---
+
+## STAGE 6: GO ONLINE
+
+### 🐳 Dockerfile (Docker)
+- **WHY:** my app must run on **someone else's** computer (Render), exactly like on mine.
+- **WHAT:** a **recipe** that packs my app and Java into a "lunch box" (container).
+- **HOW:** I don't run it myself. Render reads the recipe and builds the box.
+
+### 🚀 Render
+- **WHY:** so anyone can use the chatbot from any device, without my laptop being on.
+- **WHAT:** a free website that runs my app 24/7 (it sleeps when nobody uses it).
+- **HOW:** set up once (Web Service + `OPENAI_API_KEY` + health check). After that, **every `git push` updates the site automatically** (5 to 10 minutes).
+
+### 🔐 Environment variable
+- **WHY:** the app needs the key, but the key must not be in the code or on GitHub.
+- **WHAT:** a setting stored **outside** the code, in the computer or in Render.
+- **HOW:** locally with `setx OPENAI_API_KEY "..."`; online in Render's **Environment** page.
+
+---
+
+## 🔁 My everyday workflow (most important)
+
+| # | Step | Tool | Command or action |
+|---|---|---|---|
+| 1 | Open the project | IntelliJ | Open the `chatbot` folder |
+| 2 | Open the terminal | IntelliJ | **Alt + F12** |
+| 3 | Change something | IntelliJ | Edit a file → **Ctrl + S** |
+| 4 | Start the chatbot | Maven | `.\mvnw spring-boot:run` |
+| 5 | Try it | Chrome | `localhost:8080` → **Ctrl + Shift + R** |
+| 6 | Stop it | Terminal | **Ctrl + C** → `Y` → **Enter** |
+| 7 | Check nothing broke | JUnit | `.\mvnw test` |
+| 8 | Save + upload | Git, GitHub | `git add .` → `git commit -m "..."` → `git push` |
+| 9 | Online update | Render | Automatic. Wait for **Live**, then **Ctrl + Shift + R** |
 
 ---
 
