@@ -57,6 +57,7 @@ For each tool:
 - **WHAT:** a paid service. The **key** is a secret password that proves "this is me, charge my account".
 - **HOW:** `platform.openai.com` → add $5 (auto-reload **off**) → create a key → save it with `setx OPENAI_API_KEY "PASTE-YOUR-REAL-KEY-HERE"` → restart IntelliJ.
 - ⚠️ **Never put the key in the code.** Anyone who sees it could spend my money.
+- ⚠️ **Replace the placeholder.** `PASTE-YOUR-REAL-KEY-HERE` (or `sk-...`) is only an example. If I type it literally, my real key is overwritten and the chatbot fails with "AI service error".
 
 ---
 
@@ -86,6 +87,8 @@ For each tool:
 - **WHY:** something must **write** the final answer in good English.
 - **WHAT:** OpenAI's cheap, fast AI model.
 - **HOW:** it gets "rules + policy lines + short memory + question", and writes 1 to 3 sentences.
+- **The rules it follows:** only use facts from the policy lines; for yes/no questions ("Can I ...?") answer **yes or no + the real limit**; if the answer isn't there, say *"I could not find that information..."*.
+  - Example: *"Can I work from home three days every week?"* → *"No, ... up to 2 working days per week..."*
 
 ## 🗺️ text-embedding-3-small (the embedding model)
 - **WHY:** the search must understand **meaning**, not just exact words ("holidays" = "leave").
@@ -143,6 +146,8 @@ For each tool:
 - **WHY:** the project asks me to **prove** the savings with numbers.
 - **WHAT:** a script that asks the 20 questions in 2 modes and compares tokens and cost.
 - **HOW:** start in experiment mode → in a **second** terminal run `powershell -ExecutionPolicy Bypass -File .\experiment\run-experiment.ps1` → switch to baseline → run again → read `experiment/comparison.md`.
+- **Latest result:** optimized uses **51% fewer tokens** and **48% less cost**, with **20 / 20 correct** in both modes.
+- **Re-run it** whenever I change the AI rules or limits, so the README numbers stay true.
 
 ---
 
@@ -159,6 +164,14 @@ For each tool:
 | `git commit -m "label"` | Take a snapshot (on my laptop) |
 | `git push` | Send it to GitHub |
 | `git status` | See what changed |
+
+What `git status` tells me:
+
+| It says | Meaning |
+|---|---|
+| `nothing to commit, working tree clean` | ✅ Everything is uploaded |
+| Red file names | I have changes → `git add .` → `git commit` → `git push` |
+| `Your branch is ahead of 'origin/main'` | I committed but didn't push → `git push` |
 
 ## ☁️ GitHub
 - **WHY:** my mentor needs to see my code, and Render needs to download it.
@@ -183,11 +196,18 @@ For each tool:
 - **WHY:** so anyone can use the chatbot from any device, without my laptop being on.
 - **WHAT:** a free website that runs my app 24/7 (it sleeps when nobody uses it).
 - **HOW:** set up once (Web Service + `OPENAI_API_KEY` + health check). After that, **every `git push` updates the site automatically** (5 to 10 minutes).
+- **If the live site still behaves the old way after ~10 minutes:** `dashboard.render.com` → **My project** → **ai-policy-chatbot** → **Manual Deploy** → **Deploy latest commit** → wait for **Live**.
+- **How I know which version is live:** the **Deploys** page shows the commit message and code (e.g. `a1b6fb9`) next to **Live**.
+- The free plan **sleeps** after ~15 minutes without visitors; the first visit then takes about 1 minute.
 
 ## 🔐 Environment variable
 - **WHY:** the app needs the key, but the key must not be in the code or on GitHub.
 - **WHAT:** a setting stored **outside** the code, in the computer or in Render.
 - **HOW:** locally with `setx OPENAI_API_KEY "..."`; online in Render's **Environment** page.
+- **Lost or broke the key on my laptop?** Render still has it:
+  1. Render → **ai-policy-chatbot** → **Environment** → 👁 next to `OPENAI_API_KEY` → copy it.
+  2. IntelliJ terminal: `setx OPENAI_API_KEY "PASTE-YOUR-REAL-KEY-HERE"` (paste the real key between the quotes).
+  3. Restart IntelliJ, then check: `if ($env:OPENAI_API_KEY.Length -gt 20) { "KEY OK" } else { "KEY BROKEN" }`
 
 ---
 
@@ -204,9 +224,7 @@ For each tool:
 | 7 | Check nothing broke | JUnit | `.\mvnw test` |
 | 8 | Save + upload | Git, GitHub | `git add .` → `git commit -m "..."` → `git push` |
 | 9 | Online update | Render | Automatic. Wait for **Live**, then **Ctrl + Shift + R** |
-
----
-
+| 10 | Check the live site | Chrome | Open `ai-policy-chatbot.onrender.com` → **New conversation** → ask a test question. Still old? Render → **Manual Deploy** |
 
 ---
 
