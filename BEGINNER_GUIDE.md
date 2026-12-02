@@ -533,10 +533,13 @@ For each tool:
 
 ## STAGE 1: SET UP (done once)
 
-### 🔧 PowerShell / Terminal
-- **WHY:** some jobs have no buttons; you must type commands.
-- **WHAT:** a text window where you type commands to the computer.
-- **HOW:** inside IntelliJ, press **Alt + F12**. Type a command and press **Enter**.
+### 🔧 Terminal (inside IntelliJ)
+- **WHY:** some jobs have no buttons; you must type commands (start the chatbot, run tests, upload to GitHub).
+- **WHAT:** a text window where I type commands. I use the terminal **built into IntelliJ**. It runs **PowerShell** (Windows' command language), which is why every line starts with `PS`:
+  `PS C:\...\chatbot>`
+- **HOW:** in IntelliJ, press **Alt + F12**. Type a command and press **Enter**.
+- **Why IntelliJ's terminal and not a separate PowerShell window?** It **opens in my project folder automatically**, so commands like `.\mvnw spring-boot:run` just work. A separate window (from the Start menu) opens somewhere else (for example `C:\WINDOWS\system32`), and then `mvnw` is "not recognized".
+- **Need two at once?** Click **+** next to the **Local** tab: one terminal runs the chatbot, the other runs commands.
 
 ### 📦 winget
 - **WHY:** installing programs by hand (website → download → click Next...) is slow.
