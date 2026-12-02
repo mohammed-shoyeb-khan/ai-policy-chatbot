@@ -12,9 +12,9 @@ For each tool:
 ```
  1. SET UP          2. BUILD             3. RUN & USE          4. CHECK
  ─────────          ───────              ───────────           ───────
- winget             IntelliJ             mvnw (Maven)          JUnit tests
- Java 17            Spring Boot          localhost:8080        experiment script
- Git                pom.xml              Chrome
+ Terminal           IntelliJ             mvnw (Maven)          JUnit tests
+ winget             Spring Boot          localhost:8080        experiment script
+ Java 17            pom.xml              Chrome
  IntelliJ           application.yml      OpenAI (AI brain)
  OpenAI key         Spring AI, Bucket4j,
                     JTokkit
@@ -339,106 +339,7 @@ Why? The terminal only "learns" about new programs when it **starts**. That's wh
 
 ---
 
-# 2. IntelliJ IDEA
-
-## What is IntelliJ IDEA?
-
-**IntelliJ IDEA** is the **program where my project lives**. I open it to **see**, **change** and **run** my code.
-
-Simple example:
-- **Microsoft Word** is the program for writing **letters**.
-- **IntelliJ** is the program for writing **code**.
-
-But IntelliJ does **much more** than Word, so it's called an **IDE**.
-
-## What does "IDE" mean?
-
-**IDE = Integrated Development Environment.** In simple words: **"many developer tools in one window."**
-
-| Without an IDE | With IntelliJ |
-|---|---|
-| Notepad to write code | ✅ A smart editor (colours, help, errors in red) |
-| A separate window to see files | ✅ All files on the left |
-| A separate black window for commands | ✅ A terminal at the bottom |
-| A separate program to run the app | ✅ Run buttons at the top |
-| A separate program for Git | ✅ Git built in (it shows my branch, **main**) |
-
-**Everything in one place**, which is why it's called **"integrated"**.
-
-## Why do I need it?
-
-My project has **many files** (about 40) in **many folders**. I need **one place** to:
-1. **See** all the files
-2. **Open and change** them
-3. **Run** commands (start the chatbot, run tests, upload to GitHub)
-4. **Read** guides nicely (`README.md`, `BEGINNER_GUIDE.md`)
-
-## The parts of the IntelliJ window
-
-```
-┌──────────────────────────────────────────────────────────────┐
-│  TOP BAR:  chatbot ▾   main ▾        ChatbotApplication ▶    │
-├───────────────────┬──────────────────────────────────────────┤
-│                   │  TABS: pom.xml | application.yml |       │
-│  PROJECT PANEL    │        README.md | WORKFLOW_AND_TOOLS.md │
-│  (left side)      │                                          │
-│                   │  EDITOR (middle)                         │
-│  src              │  the file I opened                       │
-│  pom.xml          │                                          │
-│  README.md ...    │                                          │
-├───────────────────┴──────────────────────────────────────────┤
-│  TERMINAL (bottom):  PS C:\...\chatbot>                      │
-└──────────────────────────────────────────────────────────────┘
-```
-
-| Part | Where | What it's for |
-|---|---|---|
-| **Project panel** | Left | The list of all my files and folders. **Double-click** a file to open it. |
-| **Editor** | Middle | Shows the open file. I read and change code here. |
-| **Tabs** | Top of the editor | Each open file has a tab. Click to switch; **✕** to close. |
-| **Terminal** | Bottom | The black box where I type commands like `.\mvnw spring-boot:run`. |
-| **Top bar** | Top | Project name (**chatbot**), Git branch (**main**), run buttons ▶. |
-| **Preview icons** | Top right of a `.md` file | Switch between plain text and the nice formatted view. |
-
-## How I use it in this project
-
-| I want to... | I do this |
-|---|---|
-| Open my project | Open IntelliJ (it reopens **chatbot** by itself), or **File → Open** → `chatbot` folder |
-| See a file | **Double-click** it on the left |
-| Open the terminal | **Alt + F12** |
-| Start the chatbot | In the terminal: `.\mvnw spring-boot:run` |
-| Change a setting | Open `application.yml` → change → **Ctrl + S** |
-| Read a guide nicely | Open the `.md` file → click the **preview** icon |
-| Search for a file | **Ctrl + Shift + N** → type the name |
-| Upload to GitHub | In the terminal: `git add .` → `git commit -m "..."` → `git push` |
-
-## Useful shortcuts
-
-| Keys | What they do |
-|---|---|
-| **Alt + F12** | Open / close the terminal |
-| **Ctrl + S** | Save the file |
-| **Ctrl + Shift + N** | Find a file by name |
-| **Ctrl + F** | Search inside the open file |
-| **Esc** | Close a search bar or popup |
-| **Ctrl + Z** | Undo a change |
-| **Alt + 1** | Show / hide the project panel |
-
-## Things I can ignore (for now)
-
-- The **"Trial"** button at the top: IntelliJ's paid features. I don't need them.
-- The **AI Chat / AI Assistant** panel: JetBrains' own AI, not Claude. I don't need it.
-- The **yellow ⚠️ warnings** in files: tips only, not errors.
-- A **grey highlight** in the preview: just a selection on screen. Close and reopen the tab to clear it.
-
-## Say it simply (interview)
-
-> "I used IntelliJ IDEA as my IDE. It's where I open the Spring Boot project, edit the code and settings, run the app and tests from the built-in terminal, and use Git to push to GitHub, all in one window."
-
----
-
-# 3. Java 17
+# 2. Java 17
 
 ## The simple version (3 ideas)
 
@@ -539,3 +440,233 @@ Then I **closed and reopened** the terminal, and checked with `java -version`.
 2. **17** = the version; long-term support, and the project required it.
 3. I **never open** Java. Maven and IntelliJ use it in the background.
 4. Check it with **`java -version`** → should show **17**.
+
+---
+
+# 3. IntelliJ IDEA
+
+## What is IntelliJ IDEA?
+
+**IntelliJ IDEA** is the **program where my project lives**. I open it to **see**, **change** and **run** my code.
+
+Simple example:
+- **Microsoft Word** is the program for writing **letters**.
+- **IntelliJ** is the program for writing **code**.
+
+But IntelliJ does **much more** than Word, so it's called an **IDE**.
+
+## What does "IDE" mean?
+
+**IDE = Integrated Development Environment.** In simple words: **"many developer tools in one window."**
+
+| Without an IDE | With IntelliJ |
+|---|---|
+| Notepad to write code | ✅ A smart editor (colours, help, errors in red) |
+| A separate window to see files | ✅ All files on the left |
+| A separate black window for commands | ✅ A terminal at the bottom |
+| A separate program to run the app | ✅ Run buttons at the top |
+| A separate program for Git | ✅ Git built in (it shows my branch, **main**) |
+
+**Everything in one place**, which is why it's called **"integrated"**.
+
+## Why do I need it?
+
+My project has **many files** (about 40) in **many folders**. I need **one place** to:
+1. **See** all the files
+2. **Open and change** them
+3. **Run** commands (start the chatbot, run tests, upload to GitHub)
+4. **Read** guides nicely (`README.md`, `BEGINNER_GUIDE.md`)
+
+## The parts of the IntelliJ window
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  TOP BAR:  chatbot ▾   main ▾        ChatbotApplication ▶    │
+├───────────────────┬──────────────────────────────────────────┤
+│                   │  TABS: pom.xml | application.yml |       │
+│  PROJECT PANEL    │        README.md | WORKFLOW_AND_TOOLS.md │
+│  (left side)      │                                          │
+│                   │  EDITOR (middle)                         │
+│  src              │  the file I opened                       │
+│  pom.xml          │                                          │
+│  README.md ...    │                                          │
+├───────────────────┴──────────────────────────────────────────┤
+│  TERMINAL (bottom):  PS C:\...\chatbot>                      │
+└──────────────────────────────────────────────────────────────┘
+```
+
+| Part | Where | What it's for |
+|---|---|---|
+| **Project panel** | Left | The list of all my files and folders. **Double-click** a file to open it. |
+| **Editor** | Middle | Shows the open file. I read and change code here. |
+| **Tabs** | Top of the editor | Each open file has a tab. Click to switch; **✕** to close. |
+| **Terminal** | Bottom | The black box where I type commands like `.\mvnw spring-boot:run`. |
+| **Top bar** | Top | Project name (**chatbot**), Git branch (**main**), run buttons ▶. |
+| **Preview icons** | Top right of a `.md` file | Switch between plain text and the nice formatted view. |
+
+## How I use it in this project
+
+| I want to... | I do this |
+|---|---|
+| Open my project | Open IntelliJ (it reopens **chatbot** by itself), or **File → Open** → `chatbot` folder |
+| See a file | **Double-click** it on the left |
+| Open the terminal | **Alt + F12** |
+| Start the chatbot | In the terminal: `.\mvnw spring-boot:run` |
+| Change a setting | Open `application.yml` → change → **Ctrl + S** |
+| Read a guide nicely | Open the `.md` file → click the **preview** icon |
+| Search for a file | **Ctrl + Shift + N** → type the name |
+| Upload to GitHub | In the terminal: `git add .` → `git commit -m "..."` → `git push` |
+
+## Useful shortcuts
+
+| Keys | What they do |
+|---|---|
+| **Alt + F12** | Open / close the terminal |
+| **Ctrl + S** | Save the file |
+| **Ctrl + Shift + N** | Find a file by name |
+| **Ctrl + F** | Search inside the open file |
+| **Esc** | Close a search bar or popup |
+| **Ctrl + Z** | Undo a change |
+| **Alt + 1** | Show / hide the project panel |
+
+## Things I can ignore (for now)
+
+- The **"Trial"** button at the top: IntelliJ's paid features. I don't need them.
+- The **AI Chat / AI Assistant** panel: JetBrains' own AI, not Claude. I don't need it.
+- The **yellow ⚠️ warnings** in files: tips only, not errors.
+- A **grey highlight** in the preview: just a selection on screen. Close and reopen the tab to clear it.
+
+## Say it simply (interview)
+
+> "I used IntelliJ IDEA as my IDE. It's where I open the Spring Boot project, edit the code and settings, run the app and tests from the built-in terminal, and use Git to push to GitHub, all in one window."
+
+---
+
+# 4. OpenAI account + API key
+
+## 1️⃣ WHAT is it?
+
+There are **3 words** here:
+
+| Word | Simple meaning | Example |
+|---|---|---|
+| **OpenAI** | The company that makes the AI (the same company as ChatGPT) | 🏢 A restaurant |
+| **API** | A way for **my program** (not me) to talk to their AI | 🚪 The kitchen's back door, for delivery apps |
+| **API key** | A **secret password** that tells OpenAI *"this request is from me, charge my account"* | 🔑 My personal delivery-app login |
+
+So: **an OpenAI account + API key = permission for my chatbot to use OpenAI's AI, paid from my account.**
+
+## 2️⃣ WHY do I need it?
+
+My chatbot needs AI for **2 jobs**, done by **2 models** (a model = one AI "brain"):
+
+| Job | Model | What it does |
+|---|---|---|
+| 🗺️ **Understand meaning** (the searcher) | `text-embedding-3-small` | Turns text into numbers, a spot on the "meaning map", so "holidays" finds "annual leave" |
+| ✍️ **Write the answer** (the writer) | `gpt-4o-mini` | Turns the policy line into a nice sentence: *"Eligible employees receive 24 working days..."* |
+
+**Why two models?** Each is good at **one job**: the searcher is very cheap and fast at comparing meaning; the writer is good at writing sentences.
+🏪 Like a shop: one person **finds** the item on the shelf, another **packs** it nicely for me.
+
+My laptop **can't do these jobs by itself**. These AI models live on **OpenAI's computers**, so my chatbot **sends a request** to OpenAI for every question, and the **key** proves it's allowed.
+
+```
+Question: "How many holidays do I get?"
+      │
+      ▼
+① text-embedding-3-small  (the SEARCHER 🗺️)
+   turns the question into numbers → finds the closest policy line:
+   "Annual Leave: 24 working days..."
+      │
+      ▼
+② gpt-4o-mini  (the WRITER ✍️)
+   gets: rules + that policy line + the question
+   writes: "Eligible employees receive 24 working days of annual leave..."
+      │
+      ▼
+Answer shown to the user  (+ source + tokens + cost)
+
+Both calls go to OpenAI through the API, with my API key 🔑
+💰 a tiny amount is taken from my $5 each time
+```
+
+In my code, **`SpringAiLlmClient.java`** does the talking to OpenAI, with the help of **Spring AI**.
+
+## 3️⃣ HOW did I set it up?
+
+| Step | What I did | Why |
+|---|---|---|
+| 1 | Logged in at `platform.openai.com` with my ChatGPT email | That's the **API** website, separate from chatgpt.com |
+| 2 | Added **$5** (+ tax = $5.90) | The API is **pay-per-use**. ChatGPT Plus does **not** cover it |
+| 3 | Turned **auto-reload OFF** | So OpenAI can **never** charge my card again by itself |
+| 4 | **API keys** → **Create new secret key** → copied it | My chatbot's "password" |
+| 5 | Saved it on my laptop: `setx OPENAI_API_KEY "my-real-key"` | So the chatbot can find it, **outside** the code |
+| 6 | Restarted IntelliJ | IntelliJ only reads new settings when it starts |
+| 7 | Added the same key in **Render → Environment** | So the **online** chatbot can use it too |
+
+**How does the chatbot find the key?** In `application.yml`:
+```yaml
+api-key: ${OPENAI_API_KEY}
+```
+This means: *"Don't write the key here. Read it from the computer's setting called `OPENAI_API_KEY`."*
+
+## 4️⃣ Keeping it safe ⚠️
+
+### Rule 1: never put the key in the code
+My code is **public** on GitHub. If the key were in a file, **anyone in the world** could copy it and **spend my money**. That's why it's stored **outside** the code, in an "environment variable" (a setting on my computer, and on Render).
+
+### Rule 2: replace the example text
+In the guides I see:
+```powershell
+setx OPENAI_API_KEY "PASTE-YOUR-REAL-KEY-HERE"
+```
+`PASTE-YOUR-REAL-KEY-HERE` is only an **example**. If I type it **exactly like that**, my real key gets **replaced by those words**, and the chatbot breaks with **"AI service error"**.
+(This happened once: the key became `sk-...`. I fixed it by copying the real key back from Render → Environment.)
+
+### Other safety I already have ✅
+
+| Protection | How it protects me |
+|---|---|
+| **Prepaid $5** + auto-reload **OFF** | The most I can ever lose is the $5 |
+| Daily limit **$0.10 per user** | One person can't spend much |
+| Daily limit **$0.50 for everyone** | Strangers online can't spend much |
+| **Key expires** (90 days) | An old leaked key stops working by itself |
+
+## 💰 How much does it cost?
+
+| | Cost |
+|---|---|
+| One question | about **$0.00005** (much less than 1 paisa) |
+| All 20 test questions | about **$0.0015** |
+| My $5 | Enough for **about 100,000 questions** |
+
+## 🎤 If someone asks me in an interview
+
+> **"The chatbot uses two OpenAI models: gpt-4o-mini to write the answers, and text-embedding-3-small for the meaning-based search. My program talks to them through OpenAI's API, using an API key. The key is never in the code: it's read from the `OPENAI_API_KEY` environment variable, set on my laptop with `setx` and in Render's settings online. I used $5 of prepaid credit with auto-reload off, and the app has daily cost limits, so the spending is always capped."**
+
+**In my own simple words:**
+> *"I use two AI models from OpenAI. One finds the right policy line by meaning, and the other writes the answer. My Java app sends them requests through the OpenAI API, with a secret key that's stored outside the code."*
+
+### Follow-up questions they might ask
+
+**Q: "Why gpt-4o-mini and not a bigger model?"**
+> "It's cheap and fast, and good enough for short answers from policy text. It also has no hidden 'thinking' tokens, so my token and cost numbers are exact."
+
+**Q: "What is an embedding?"**
+> "A list of numbers that represents the meaning of a text. Texts with similar meaning get similar numbers, so I can find the right policy line by comparing numbers."
+
+**Q: "Where is the API key stored?"**
+> "Not in the code. It's in an environment variable called `OPENAI_API_KEY`: on my laptop with `setx`, and in Render's settings online. The code reads it with `${OPENAI_API_KEY}` in `application.yml`."
+
+**Q: "What happens if OpenAI is down?"**
+> "The chatbot returns a clear error, HTTP 502 'AI service error', instead of crashing."
+
+**Q: "How much does one question cost?"**
+> "About $0.00005. Each answer shows its token count and estimated cost, and there are daily limits per user and for the whole service."
+
+## Summary in 4 lines
+
+1. **OpenAI** makes the AI. The **API** lets my program use it. The **key** is the secret password.
+2. **Why:** the chatbot needs AI to **understand meaning** (search) and to **write answers**.
+3. **How:** $5 credit → create a key → save it with `setx` (and in Render) → restart IntelliJ.
+4. **Safety:** never put the key in code, type the **real** key (not the example), and costs are capped.
