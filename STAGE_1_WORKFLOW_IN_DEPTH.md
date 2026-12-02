@@ -1,9 +1,9 @@
-# Workflow In Depth — Step by Step
+# Stage 1 Workflow — In Depth (Set Up)
 
-My whole project workflow, explained **in depth**, **in the order I actually did it**.
+**Stage 1** of my project workflow, explained **in depth**, **in the order I actually did it**.
 Each tool: **what** it is, **why** I need it, **how** I use it, mistakes I made, and what to say in an interview.
 
-> **Status:** this file covers **Stage 1 (Set up)**. The next stages will be added one by one.
+> This file covers **only Stage 1 (Set up)**. Each later stage gets its own file.
 
 ---
 
