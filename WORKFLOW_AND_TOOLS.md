@@ -435,3 +435,107 @@ My project has **many files** (about 40) in **many folders**. I need **one place
 ## Say it simply (interview)
 
 > "I used IntelliJ IDEA as my IDE. It's where I open the Spring Boot project, edit the code and settings, run the app and tests from the built-in terminal, and use Git to push to GitHub, all in one window."
+
+---
+
+# 3. Java 17
+
+## The simple version (3 ideas)
+
+### 1️⃣ What is Java?
+
+My chatbot is made of **code**, like a **recipe** 📝.
+
+**Java** is the **cook** 👨‍🍳 that reads the recipe and **makes the food** (runs my chatbot).
+
+No Java → nobody can "cook" my code → the chatbot **can't run**.
+
+### 2️⃣ Why can't I see Java?
+
+Java has **no window and no icon**. It works **hidden, in the background**.
+
+When I type:
+```powershell
+.\mvnw spring-boot:run
+```
+Java **wakes up by itself** and starts my chatbot.
+
+Like a **car engine** 🚗: I don't open the engine, I just turn the key.
+
+### 3️⃣ What does "17" mean?
+
+Java has **versions**, like **Android 13, 14, 15** on phones.
+
+My project rules said **"Java 17 or newer"**, so I installed **Java 17**. It's a **long-term support (LTS)** version: it gets updates and security fixes for many years.
+
+| Question | Answer |
+|---|---|
+| What is Java? | The "cook" that runs my chatbot's code |
+| Why can't I see it? | It works in the background |
+| What is 17? | The version my project needs |
+| How to check? | `java -version` → shows 17 |
+
+---
+
+## A bit more detail
+
+### Java is two things
+
+| | What it is | Simple example |
+|---|---|---|
+| **The language** | The words and rules I write code with (`ChatService.java`, ...) | Like **English** for writing a recipe |
+| **The engine** (the JVM) | The program that **reads and runs** that code | Like the **chef** who cooks the recipe |
+
+### How to check it's installed
+
+```powershell
+java -version
+```
+I see something like `openjdk version "17.0.21"`:
+- `openjdk` = a free, official Java (mine is from Microsoft)
+- `17` = the main version ✅ (`.0.21` = small updates)
+
+`'java' is not recognized` → Java isn't installed, or I need to reopen the terminal.
+
+### How Java works in my project
+
+```
+1. I WRITE (the language)      ChatService.java, RetrievalService.java, ...
+          ↓
+2. JAVA TRANSLATES (compile)   .java files  →  .class files
+          ↓
+3. MAVEN PACKS IT              everything  →  chatbot-0.0.1-SNAPSHOT.jar
+          ↓
+4. JAVA RUNS IT (the engine)   the chatbot starts on localhost:8080
+```
+`.\mvnw spring-boot:run` does all 4 steps automatically.
+
+### Where "17" appears in my project
+
+| File | Line | Meaning |
+|---|---|---|
+| `pom.xml` | `<java.version>17</java.version>` | Build this project for Java 17 |
+| `Dockerfile` | `FROM eclipse-temurin:17-jdk` | Render uses Java 17 to **build** the app |
+| `Dockerfile` | `FROM eclipse-temurin:17-jre` | Render uses Java 17 to **run** the app |
+
+**JDK vs JRE:**
+- **JDK** (Java Development Kit) = engine **+ translator**, needed to **build** code. I installed this one.
+- **JRE** (Java Runtime Environment) = **engine only**, enough to **run** a finished app. Render uses it online because it's smaller.
+
+### How I installed it
+
+```powershell
+winget install Microsoft.OpenJDK.17
+```
+Then I **closed and reopened** the terminal, and checked with `java -version`.
+
+## If someone asks me in an interview 🎤
+
+> **"Java is both the language my chatbot is written in and the engine, the JVM, that runs it. I used Java 17 because it's a long-term-support version and the project required 17 or newer. I installed OpenJDK 17 with winget and checked it with `java -version`. When I run `mvnw spring-boot:run`, Maven uses Java to compile my code and start the app. Online, Render uses a Java 17 runtime image from my Dockerfile."**
+
+## Summary in 4 lines
+
+1. **Java = a language (to write code) + an engine (to run it).**
+2. **17** = the version; long-term support, and the project required it.
+3. I **never open** Java. Maven and IntelliJ use it in the background.
+4. Check it with **`java -version`** → should show **17**.
