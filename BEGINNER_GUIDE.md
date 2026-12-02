@@ -2,6 +2,249 @@
 
 Very simple words. Short parts. Read one part, then the next.
 
+**This guide has 2 halves:**
+- **Part 0** = my **full journey**, from the first message to the end (what I did, in order, and why).
+- **Parts 1–15** = **how the chatbot works** (the ideas behind it).
+
+---
+
+# Part 0: My full journey, from the first message to the end
+
+## Phase 1 — Understanding the task 📄
+
+**What:** I received the assignment files:
+- `PROJECT_REQUIREMENTS.md` and the PDF: the rules of the project
+- `knowledge-base/`: 9 text files (7 company policies + 2 helper files)
+- `API_EXAMPLE.md`, `application-example.yml`, `ARCHITECTURE.txt`: examples
+
+**Why:** The task: build a **Java chatbot** that answers **only from these policy files**, and **controls tokens, cost and speed**.
+
+---
+
+## Phase 2 — Installing the tools 🛠️
+
+I installed 3 programs with the `winget` command in PowerShell:
+
+| Tool | Command | How I checked it |
+|---|---|---|
+| Java 17 | `winget install Microsoft.OpenJDK.17` | `java -version` → showed **17** |
+| Git | `winget install Git.Git` | `git --version` → showed a version |
+| IntelliJ | `winget install JetBrains.IntelliJIDEA.Community` | It opened |
+
+**Lesson:** Java is **not an app you open**. It works in the background. IntelliJ and the terminal use it.
+**Lesson:** after installing, **close and reopen** PowerShell, so it finds the new program.
+
+---
+
+## Phase 3 — Creating the project in IntelliJ 🏗️
+
+**What I did:**
+1. IntelliJ → **New Project** → **Spring Boot** (on the left, under "Generators").
+2. Settings:
+   - Name: `chatbot`
+   - Location: `Desktop\Project\Intern_Chatbot_RAG_Token_Cost_Project`
+   - Type: **Maven**, Group: `com.intern`, Java: **17**, Packaging: **Jar**
+3. Spring Boot version: **4.2.0** (version 3 was **not offered** any more, so I used 4.2; this is written in the README).
+4. Add-ons ("dependencies"): **Spring Web**, **Validation**, **OpenAI**, **Spring Boot Actuator**.
+5. Clicked **Create**.
+
+**Problem I saw:** a red error, *"Unable to create injector"*, in IntelliJ's **Sync** panel.
+**Fix:** Settings (**Ctrl + Alt + S**) → Maven → **Maven home path** → **Bundled (Maven 3)** → reload. It was only IntelliJ's helper; the project itself was fine.
+**How I checked:** `.\mvnw compile` → **BUILD SUCCESS**.
+
+**Then:** I copied the policy files into the project:
+`Copy-Item -Recurse ..\knowledge-base src\main\resources\`
+**Why:** so the files are **packed inside** the app.
+
+---
+
+## Phase 4 — The "shopping list" and the settings 📝
+
+**`pom.xml`** (the list of libraries):
+- Kept **Spring AI** (to talk to OpenAI).
+- Added **Bucket4j** (speed limit) and **JTokkit** (token counter).
+
+**`application.yml`** (all the limits and prices, in one place):
+- OpenAI model and key, top-5 search, max 4,000 tokens in, 500 out, 1,200 history,
+  prices, daily budget, 10 requests per minute.
+
+**Why a settings file?** To change a limit, I change **one number**, not the Java code. And prices must **not** be written in the code (a project rule).
+
+---
+
+## Phase 5 — The OpenAI account, money and key 🔑
+
+1. **Learned:** my **ChatGPT** subscription does **not** work for programs. The **API** is billed separately.
+2. Went to **platform.openai.com** → Billing → **Add payment details**:
+   - Amount: **$5** (+ $0.90 tax = **$5.90**)
+   - **Auto-reload: OFF** (so it never charges my card again by itself)
+   - Credits expire after 1 year.
+3. **API keys** → **Create new secret key** (name: `chatbot`, expiry: 90 days) → copied it.
+4. Saved the key **on my computer**, not in the code:
+   `setx OPENAI_API_KEY "sk-..."` → *"SUCCESS: Specified value was saved."*
+5. Restarted IntelliJ, then checked:
+   `if ($env:OPENAI_API_KEY) { "KEY FOUND" } else { "KEY MISSING" }` → **KEY FOUND**
+6. Listed the available models and chose **gpt-4o-mini** (cheap, and its token counts are predictable).
+
+**Why the key is not in the code:** anyone who sees the code would be able to spend my money. A secret belongs in an **environment variable**.
+
+---
+
+## Phase 6 — Writing the code 💻
+
+Claude wrote the code (about 36 files) **into my project**, after first testing it in a separate copy.
+The code is split into folders, each with one job: `chat`, `config`, `llm`, `memory`, `prompt`, `rag`, `token`, `usage`, `web` (see the table in Part 6).
+
+**Checked with tests:** `.\mvnw test` → **34 tests passed** (later 36).
+
+---
+
+## Phase 7 — First run, and fixing real bugs 🐛
+
+**Started it:** `.\mvnw spring-boot:run` → *"Started ChatbotApplication"* → opened `localhost:8080`.
+
+**Lesson:** the terminal **never finishes**. The chatbot is a website that **waits** for questions. To stop it: **Ctrl + C** → `Y` → **Enter**.
+
+**Bugs found and fixed:**
+
+| What I saw | Why it happened | Fix |
+|---|---|---|
+| "227 in + **227 out**" for a 1-sentence answer | Spring AI ignored my model and used a "thinking" model with hidden extra tokens | Tell OpenAI "use gpt-4o-mini" with **every** question → now ~14 out |
+| No "Sources" line | The answer was partly "not found", so the code hid all sources | Hide sources only when the **whole** answer is "not found" |
+| Big red `favicon.ico` error in the log | The browser asks for a tab icon; my error handler shouted about it | Return a quiet "not found" |
+| Fixes didn't work at first | I hadn't **restarted** the chatbot | Ctrl + C → `Y` → start again |
+
+---
+
+## Phase 8 — The experiment 🧪
+
+**Why:** the project asks me to **prove** the money-saving tricks work.
+
+**How:**
+1. Started in **optimized** mode: `.\mvnw spring-boot:run "-Dspring-boot.run.profiles=experiment"`
+2. Opened a **second terminal** (the **+** button), because the first one is busy running the chatbot.
+3. Ran: `powershell -ExecutionPolicy Bypass -File .\experiment\run-experiment.ps1` → **20 / 20 correct**
+4. Restarted in **baseline** mode: `"-Dspring-boot.run.profiles=experiment,baseline"`
+5. Ran the script again → **20 / 20** + a comparison table in `experiment/comparison.md`
+
+**Result:** **−53% tokens, −50% cost**, same quality (see Part 11).
+
+---
+
+## Phase 9 — The README 📘
+
+**What:** `README.md`: the official project documentation for my mentor.
+It has: setup steps, architecture diagram, settings, API examples, how it works, the experiment, tests, security, design decisions.
+I also made a **PDF** of it (`README.pdf`, in the parent folder).
+
+---
+
+## Phase 10 — Uploading to GitHub ☁️
+
+1. Made a **GitHub** account (username `mohammed-shoyeb-khan`).
+2. Created an **empty** repository: `ai-policy-chatbot`, **Public**, **no** README / .gitignore / license.
+3. **Safety check:** searched all files for an OpenAI key → **none found**. `.gitignore` keeps secret files out.
+4. In IntelliJ's terminal, one command at a time:
+
+| Command | Simple meaning |
+|---|---|
+| `git config --global user.name "..."` and `user.email "..."` | Tell Git who I am (once per computer) |
+| `git init` | Start Git in this folder |
+| `git add .` | Choose all files |
+| `git status` | See which files will be uploaded |
+| `git commit -m "..."` | Save a snapshot with a label |
+| `git branch -M main` | Name the main version "main" |
+| `git remote add origin https://github.com/...` | Connect to my GitHub repository |
+| `git push -u origin main` | Upload (the first time, it asks me to sign in) |
+
+**Lesson:** the yellow `LF will be replaced by CRLF` warnings are **harmless**.
+
+---
+
+## Phase 11 — Getting ready to go online 🛡️
+
+Before putting it on the internet, 3 safety changes:
+
+| Change | Why |
+|---|---|
+| **Total daily limit: $0.50** for everyone together | Strangers can't spend more than $0.50 a day of my money |
+| Reset button **doesn't** reset budgets | Nobody can cheat the limits |
+| Port comes from the hosting site (`PORT`) + real visitor IP | The hosting site chooses the "door number" |
+| New file: **`Dockerfile`** | The "recipe" the hosting site uses to build and run my app |
+
+Then: tests → **36 passed** → `git add .` → `git commit` → `git push`.
+
+---
+
+## Phase 12 — Deploying on Render 🚀
+
+1. Signed up at **render.com** with my GitHub account.
+2. **+ New** → **Web Service** → chose `ai-policy-chatbot`.
+3. Render found the **Dockerfile** by itself (Language: Docker).
+4. Instance: **Free**. Region: **Singapore** (closest to India).
+5. **Environment variable:** Key = `OPENAI_API_KEY`, Value = my key.
+   (I copied it without showing it: `$env:OPENAI_API_KEY | Set-Clipboard`, then Ctrl + V.)
+6. **Advanced** → Health Check Path: `/actuator/health`
+7. **Deploy web service** → waited → **Live**.
+
+**My public link:** https://ai-policy-chatbot.onrender.com
+
+---
+
+## Phase 13 — The online bug, and the fix 🔧
+
+**What I saw online:** *"Conversation not found"* after every question (but it worked on my laptop).
+
+**Why:** the chatbot recognised people by their **internet address (IP)**. On Render, requests pass through Render's servers, and the IP **changes** each time. So the chatbot thought every question came from a **different person**.
+
+**Fix:** the web page now gives each browser its **own fixed ID** and sends it with every question.
+Then: `git push` → Render rebuilt by itself → **Ctrl + Shift + R** in Chrome (to load the new page) → **working**.
+
+**Lesson:** something that works on `localhost` can behave differently online.
+
+---
+
+## Phase 14 — Final checks ✅
+
+All 20 validation questions + memory + empty-message checks → **22 / 22 passed**.
+
+| Check | Result |
+|---|---|
+| 17 normal questions | All correct, with sources |
+| CEO salary, revenue, employee count | "I could not find..." (nothing made up) |
+| "And how many can I carry forward?" after the leave question | 5 days (memory works) |
+| Empty message | Rejected (HTTP 400) |
+
+Cost of the whole check: **$0.00085**.
+
+---
+
+## Phase 15 — Saving everything 💾
+
+| File | What it is |
+|---|---|
+| `README.pdf` | The project documentation |
+| `Study_Guide.pdf` | Deep explanation + 38 interview questions |
+| `How_To_Continue.pdf` | How to open, run, change, upload, and fix problems |
+| `Chat_History.pdf` | My whole conversation with Claude |
+| `BEGINNER_GUIDE.md` | This file |
+
+The PDFs are in `Desktop\Project\Intern_Chatbot_RAG_Token_Cost_Project\`.
+The chat with Claude is **pinned** in the Claude app (Code tab → Pinned).
+
+---
+
+## Phase 16 — Mistakes I made, and what I learned 🎓
+
+| Mistake | What it meant | What to do |
+|---|---|---|
+| Typed a folder path as a command | The terminal expects **commands**, not paths | Use `cd "folder"` to go to a folder |
+| Ran `.\mvnw` in `C:\WINDOWS\system32` | Wrong folder, `mvnw` isn't there | Use **IntelliJ's** terminal (it opens in the right folder) |
+| "Port 8080 was already in use" | The chatbot was **already running** | Just open `localhost:8080`, or stop the old one first |
+| Old page in Chrome ("Conversation not found") | Chrome kept an **old saved copy** | **Ctrl + Shift + R** |
+| Changes didn't show | I didn't **restart** | Ctrl + C → `Y` → start again |
+| Thought the terminal was "stuck" | A server **waits** forever | That's normal |
+
 ---
 
 ## Part 1: What did I build?
