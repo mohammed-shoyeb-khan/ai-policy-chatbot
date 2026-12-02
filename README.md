@@ -92,13 +92,13 @@ Besides answering, it controls **retrieval quality**, **conversation size**, **t
 ### 1. Set the API key (never put it in a file)
 Windows PowerShell:
 ```powershell
-setx OPENAI_API_KEY "sk-..."
+setx OPENAI_API_KEY "PASTE-YOUR-REAL-KEY-HERE"
 ```
 Close and reopen the terminal / IDE afterwards. Check (without printing the key):
 ```powershell
 if ($env:OPENAI_API_KEY) { "KEY FOUND" } else { "KEY MISSING" }
 ```
-macOS / Linux: `export OPENAI_API_KEY=sk-...`
+macOS / Linux: `export OPENAI_API_KEY=PASTE-YOUR-REAL-KEY-HERE`
 
 ### 2. Run
 ```powershell
@@ -444,7 +444,7 @@ Notes:
 ### Any Docker host
 ```bash
 docker build -t ai-policy-chatbot .
-docker run -p 8080:8080 -e OPENAI_API_KEY=sk-... ai-policy-chatbot
+docker run -p 8080:8080 -e OPENAI_API_KEY=PASTE-YOUR-REAL-KEY-HERE ai-policy-chatbot
 ```
 
 ---

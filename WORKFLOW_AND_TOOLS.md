@@ -55,7 +55,7 @@ For each tool:
 ## 🔑 OpenAI account + API key
 - **WHY:** the chatbot needs an AI to write answers, and to understand meaning (embeddings).
 - **WHAT:** a paid service. The **key** is a secret password that proves "this is me, charge my account".
-- **HOW:** `platform.openai.com` → add $5 (auto-reload **off**) → create a key → save it with `setx OPENAI_API_KEY "sk-..."` → restart IntelliJ.
+- **HOW:** `platform.openai.com` → add $5 (auto-reload **off**) → create a key → save it with `setx OPENAI_API_KEY "PASTE-YOUR-REAL-KEY-HERE"` → restart IntelliJ.
 - ⚠️ **Never put the key in the code.** Anyone who sees it could spend my money.
 
 ---

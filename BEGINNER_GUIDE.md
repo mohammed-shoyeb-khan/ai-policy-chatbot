@@ -82,7 +82,7 @@ I installed 3 programs with the `winget` command in PowerShell:
    - Credits expire after 1 year.
 3. **API keys** → **Create new secret key** (name: `chatbot`, expiry: 90 days) → copied it.
 4. Saved the key **on my computer**, not in the code:
-   `setx OPENAI_API_KEY "sk-..."` → *"SUCCESS: Specified value was saved."*
+   `setx OPENAI_API_KEY "PASTE-YOUR-REAL-KEY-HERE"` → *"SUCCESS: Specified value was saved."*
 5. Restarted IntelliJ, then checked:
    `if ($env:OPENAI_API_KEY) { "KEY FOUND" } else { "KEY MISSING" }` → **KEY FOUND**
 6. Listed the available models and chose **gpt-4o-mini** (cheap, and its token counts are predictable).
@@ -542,7 +542,7 @@ For each tool:
 ### 🔑 OpenAI account + API key
 - **WHY:** the chatbot needs an AI to write answers, and to understand meaning (embeddings).
 - **WHAT:** a paid service. The **key** is a secret password that proves "this is me, charge my account".
-- **HOW:** `platform.openai.com` → add $5 (auto-reload **off**) → create a key → save it with `setx OPENAI_API_KEY "sk-..."` → restart IntelliJ.
+- **HOW:** `platform.openai.com` → add $5 (auto-reload **off**) → create a key → save it with `setx OPENAI_API_KEY "PASTE-YOUR-REAL-KEY-HERE"` → restart IntelliJ.
 - ⚠️ **Never put the key in the code.** Anyone who sees it could spend my money.
 
 ---

@@ -27,7 +27,8 @@ public class PromptBuilder {
     static final String SYSTEM_RULES = """
             You are a company policy assistant.
             Answer ONLY with facts from the policy context below. Never use outside knowledge or guess.
-            If the context does not contain the answer, reply exactly: "%s"
+            For yes/no questions (for example "Can I ...?"), answer yes or no based on the policy and state the actual rule or limit.
+            If the context has no information that answers the question, reply exactly: "%s"
             Keep the answer short: 1-3 sentences.""".formatted(NOT_FOUND);
 
     /** The finished prompt and its token breakdown. */
